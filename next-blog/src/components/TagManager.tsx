@@ -124,13 +124,15 @@ export function TagManager({ initialTags }: TagManagerProps) {
                   </span>
                 )}
                 {isEditMode && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => handleDeleteTag(tag.name)}
-                    className="ml-0.5 rounded-full hover:bg-destructive hover:text-destructive-foreground p-0.5 transition-colors opacity-100"
+                    className="ml-0.5 h-auto w-auto p-0.5 rounded-full hover:bg-destructive hover:text-destructive-foreground"
                     aria-label={`删除标签 ${tag.name}`}
                   >
                     <X className="h-3 w-3" />
-                  </button>
+                  </Button>
                 )}
               </Badge>
             ))}

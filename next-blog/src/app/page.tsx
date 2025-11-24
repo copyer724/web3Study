@@ -1,6 +1,7 @@
 import { Header } from '@/components/Header'
 import { Sidebar } from '@/components/Sidebar'
 import { ArticleCard } from '@/components/ArticleCard'
+import { Button } from '@/components/ui/button'
 import { mockArticles } from '@/lib/data'
 
 export default function Home() {
@@ -20,9 +21,9 @@ export default function Home() {
 
             {/* 加载更多 */}
             <div className="flex justify-center pt-6">
-              <button className="px-6 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <Button variant="ghost" size="sm">
                 加载更多
-              </button>
+              </Button>
             </div>
           </main>
 

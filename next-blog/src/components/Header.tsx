@@ -33,8 +33,8 @@ export function Header() {
           <Button variant="ghost" size="sm" className="hidden md:flex">
             写文章
           </Button>
-          <Button variant="default" size="sm" className="hidden md:flex">
-            登录
+          <Button variant="default" size="sm" className="hidden md:flex" asChild>
+            <Link href="/login">登录</Link>
           </Button>
           <Button variant="ghost" size="icon" className="md:hidden">
             <Menu className="h-5 w-5" />
