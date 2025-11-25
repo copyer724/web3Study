@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "掘金 - 个人博客",
+  title: "Copyer - 个人博客",
   description: "分享前端技术、全栈开发经验",
 };
 
