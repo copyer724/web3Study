@@ -1,7 +1,7 @@
 import { FetchClient } from '@copyer/fetch'
 import type { FetchClientInstance, RequestContext, ResponseContext} from '@copyer/fetch'
 import { toast } from "sonner";
-import { getToken } from './token'
+import { getToken } from '../auth/token'
 
 
 const defaultConfig: FetchClientInstance = {

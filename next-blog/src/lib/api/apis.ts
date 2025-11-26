@@ -1,5 +1,5 @@
 import { http } from './http'
-import { LoginFormType, RegisterFormType } from './zodSchema'
+import { LoginFormType, RegisterFormType } from '../utils/zodSchema'
 
 // API 响应类型
 export interface ApiResponse<T = any> {

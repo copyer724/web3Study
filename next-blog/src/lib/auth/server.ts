@@ -1,3 +1,7 @@
+/**
+ * 服务端认证工具
+ */
+
 import { NextRequest } from 'next/server'
 
 export const USER_ID_HEADER = 'x-user-id'

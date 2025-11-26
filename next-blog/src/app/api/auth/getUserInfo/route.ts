@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/supabase'
-import { requireUserId } from '@/lib/auth'
+import { db } from '@/lib/db/supabase'
+import { requireUserId } from '@/lib/auth/server'
 
 export async function GET(req: NextRequest) {
   try {

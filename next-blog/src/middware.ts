@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { verify } from '@/lib/jwt'
-import { USER_ID_HEADER } from '@/lib/auth'
+import { verify } from '@/lib/auth/jwt'
+import { USER_ID_HEADER } from '@/lib/auth/server'
 
 /* 白名单 */
 const PUBLIC = ['/api/auth/register', '/api/auth/login', '/api/article/list']

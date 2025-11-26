@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import useSWRMutation from "swr/mutation";
 import { toast } from "sonner";
-import { authApi } from "@/lib/apis";
+import { authApi } from "@/lib/api/apis";
 
 import {
   Form,
@@ -17,8 +17,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-import { API } from "@/lib/apis";
-import { registerSchema, type RegisterFormType} from '@/lib/zodSchema'
+import { API } from "@/lib/api/apis";
+import { registerSchema, type RegisterFormType} from '@/lib/utils/zodSchema'
 
 interface RegisterFormProps {
   onChangeMode?: (mode: string) => void;

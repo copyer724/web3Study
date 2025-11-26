@@ -1,8 +1,3 @@
-/**
- * Token 存储工具
- * 使用 localStorage 存储 token
- */
-
 const TOKEN_KEY = 'auth_token'
 
 /**

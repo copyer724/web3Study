@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { sql } from '@/lib/supabase'
+import { sql } from '@/lib/db/supabase'
 
 // 开放策略 = WITH CHECK (true) 或 USING (true) → 数据库不再拦任何行。
 export async function ensurePolicy() {
