@@ -68,7 +68,7 @@ export default function LoginForm(props: LoginFormProps) {
                   {...field}
                   type="password"
                   placeholder="请输入密码"
-                  autoComplete="off"
+                  autoComplete="current-password"
                 />
               </FormControl>
               <FormMessage />

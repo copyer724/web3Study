@@ -1,7 +1,7 @@
 // app/api/auth/register/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { db } from "@/lib/supabase"; // 你的 Supabase 客户端
+import { db } from "@/lib/supabase";
 import { z } from "zod";
 
 // ---- 1. 参数校验 ----
