@@ -1,8 +1,9 @@
+import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import * as z from "zod";
-import useSWRMutation from 'swr/mutation'
-import { toast } from "sonner"
+import useSWRMutation from "swr/mutation";
+import { toast } from "sonner";
+import { authApi } from "@/lib/apis";
 
 import {
   Form,
@@ -14,18 +15,10 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Spinner } from '@/components/ui/spinner'
+import { Spinner } from "@/components/ui/spinner";
 
 import { API } from "@/lib/apis";
-
-const RegisterSchema = z.object({
-  username: z.string().min(1, { message: "请输入用户名" }),
-  password: z.string().min(6, { message: "请输入密码" }),
-  confirmPassword: z.string().min(6, { message: "请输入确认密码" }),
-  nickname: z.string().optional(),
-});
-
-type RegisterFormValues = z.infer<typeof RegisterSchema>;
+import { registerSchema, type RegisterFormType} from '@/lib/zodSchema'
 
 interface RegisterFormProps {
   onChangeMode?: (mode: string) => void;
@@ -33,8 +26,8 @@ interface RegisterFormProps {
 
 export default function RegisterForm(props: RegisterFormProps) {
   const { onChangeMode = () => {} } = props;
-  const form = useForm<RegisterFormValues>({
-    resolver: zodResolver(RegisterSchema),
+  const form = useForm<RegisterFormType>({
+    resolver: zodResolver(registerSchema),
     defaultValues: {
       username: "",
       password: "",
@@ -43,23 +36,30 @@ export default function RegisterForm(props: RegisterFormProps) {
     },
   });
 
-  const { trigger, isMutating } = useSWRMutation(API.auth.register, (url, { arg }: {arg: RegisterFormValues}) => {
-    return fetch(url, {
-      method: 'POST',
-      body: JSON.stringify(arg),
-    });
-  }, {
-    onSuccess: () => {
-      toast.success('注册成功');
-    },
-    onError: (error) => {
-      toast.error(error?.message || '注册失败');
-    },
-  });
+  const toggleLogin = () => {
+    onChangeMode("login");
+  }
 
-  async function onSubmit(values: RegisterFormValues) {
+  const { trigger, isMutating } = useSWRMutation(
+    API.auth.register,
+    (_, { arg }: { arg: RegisterFormType }) => {
+      return authApi.register(arg);
+    },
+    {
+      onSuccess: () => {
+        toast.success("注册成功");
+        toggleLogin()
+      }
+    }
+  );
+
+  async function onSubmit(values: RegisterFormType) {
     trigger(values);
   }
+
+  useEffect(() => {
+    form.reset();
+  }, [form]);
 
   return (
     <Form {...form}>
@@ -126,14 +126,19 @@ export default function RegisterForm(props: RegisterFormProps) {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" size="lg" disabled={isMutating}>
+        <Button
+          type="submit"
+          className="w-full"
+          size="lg"
+          disabled={isMutating}
+        >
           {isMutating && <Spinner className="size-4" />}
           注册
         </Button>
 
         <div className="text-center text-sm text-muted-foreground">
           已有账户？
-          <Button variant="link" onClick={() => onChangeMode("login")}>
+          <Button variant="link" onClick={toggleLogin}>
             立即登录
           </Button>
         </div>

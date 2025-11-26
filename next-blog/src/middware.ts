@@ -1,23 +1,47 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { verify } from '@/lib/jwt'
+import { USER_ID_HEADER } from '@/lib/auth'
 
 /* 白名单 */
 const PUBLIC = ['/api/auth/register', '/api/auth/login', '/api/article/list']
 
 export function middleware(req: NextRequest) {
-  console.log(`中间件拦截了请求: ${req.nextUrl.pathname}`)
-  if (PUBLIC.includes(req.nextUrl.pathname)) return NextResponse.next()
+  const pathname = req.nextUrl.pathname
+  
+  if (pathname.startsWith('/api/')) {
+    if (PUBLIC.includes(pathname)) {
+      return NextResponse.next()
+    }
 
-  const token = req.cookies.get('token')?.value
-  if (!token) return NextResponse.redirect(new URL('/login', req.url))
+    const authHeader = req.headers.get('authorization')
+    const token = authHeader?.replace('Bearer ', '')
+    
+    if (!token) {
+      return NextResponse.json(
+        { code: 401, msg: '未授权，请先登录' },
+        { status: 401 }
+      )
+    }
 
-  try {
-    verify(token)
-    return NextResponse.next()
-  } catch {
-    return NextResponse.redirect(new URL('/login', req.url))
+    try {
+      const decoded = verify(token)
+      const requestHeaders = new Headers(req.headers)
+      requestHeaders.set(USER_ID_HEADER, decoded.uid)
+      
+      return NextResponse.next({
+        request: {
+          headers: requestHeaders,
+        },
+      })
+    } catch {
+      return NextResponse.json(
+        { code: 401, msg: 'Token 无效或已过期' },
+        { status: 401 }
+      )
+    }
   }
+  return NextResponse.next()
 }
 
 export const config = {

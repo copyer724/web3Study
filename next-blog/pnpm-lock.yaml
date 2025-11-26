@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@copyer/fetch':
+        specifier: ^0.0.4
+        version: 0.0.4
       '@hookform/resolvers':
         specifier: ^5.2.2
         version: 5.2.2(react-hook-form@7.66.1(react@19.2.0))
@@ -184,6 +187,10 @@ packages:
   '@babel/types@7.28.5':
     resolution: {integrity: sha512-qQ5m48eI/MFLQ5PxQj4PFaprjyCTLI37ElWMmNs0K8Lk3dVeOdNpB3ks8jc7yM5CDmVC73eMVk/trk3fgmrUpA==}
     engines: {node: '>=6.9.0'}
+
+  '@copyer/fetch@0.0.4':
+    resolution: {integrity: sha512-XhKAb91CIaq+cV4dPvx2KtrB6//fFqffk6vHaqrWIEIMv350hveLZNohoPMgtgF7W0VYaauojRXuyLS4fFskhA==}
+    engines: {node: '>=18.0.0'}
 
   '@emnapi/core@1.7.1':
     resolution: {integrity: sha512-o1uhUASyo921r2XtHYOHy7gdkGLge8ghBEQHMWmyJFoXlpU58kIrhhN3w26lpQb6dspetweapMn2CSNwQ8I4wg==}
@@ -2481,6 +2488,8 @@ snapshots:
     dependencies:
       '@babel/helper-string-parser': 7.27.1
       '@babel/helper-validator-identifier': 7.28.5
+
+  '@copyer/fetch@0.0.4': {}
 
   '@emnapi/core@1.7.1':
     dependencies:

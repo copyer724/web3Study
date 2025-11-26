@@ -1,28 +1,16 @@
-// app/api/auth/register/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/supabase";
-import { z } from "zod";
+import { registerSchema, z } from '@/lib/zodSchema'
 
-// ---- 1. 参数校验 ----
-const RegisterBody = z.object({
-  username: z
-    .string()
-    .min(3, "用户名至少 3 位")
-    .max(20, "用户名最多 20 位")
-    .regex(/^[a-zA-Z0-9_]+$/, "只能包含字母、数字、下划线"),
-  password: z.string().min(6, "密码至少 6 位").max(64, "密码太长"),
-});
 
 export async function POST(req: NextRequest) {
   try {
-    // ---- 2. 解析并校验 ----
-    const body = RegisterBody.parse(await req.json());
+    // ---- 1. 解析并校验 ----
+    const body = registerSchema.parse(await req.json());
     const { username, password } = body;
 
-    console.log("body", username, password);
-
-    // ---- 3. 用户名是否已存在 ----
+    // ---- 2. 用户名是否已存在 ----
     const { data: exist } = await db
       .from("users")
       .select("id")
@@ -36,10 +24,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ---- 4. 密码哈希 ----
+    // ---- 3. 密码哈希 ----
     const hash = bcrypt.hashSync(password, 10);
 
-    // ---- 5. 插入新用户 ----
+    // ---- 4. 插入新用户 ----
     const { data, error } = await db
       .from("users")
       .insert({ username, password: hash })
@@ -47,7 +35,6 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (error) {
-      console.log(error);
       // 其他数据库级错误
       return NextResponse.json(
         { code: 500, msg: "注册失败，请稍后重试" },
@@ -55,7 +42,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // ---- 6. 返回成功 ----
+    // ---- 5. 返回成功 ----
     return NextResponse.json({ code: 0, uid: data.id });
   } catch (err: any) {
     // zod 校验失败

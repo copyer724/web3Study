@@ -1,7 +1,8 @@
+import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import * as z from "zod";
-
+import useSWRMutation from "swr/mutation";
+import { toast } from "sonner";
 import {
   Form,
   FormControl,
@@ -14,13 +15,11 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { API, authApi } from "@/lib/apis";
+import { Spinner } from "@/components/ui/spinner";
+import { setToken } from "@/lib/token";
 
-const loginSchema = z.object({
-  username: z.string().min(1, { message: "请输入用户名" }),
-  password: z.string().min(1, { message: "请输入密码" }),
-});
-
-type LoginFormValues = z.infer<typeof loginSchema>;
+import { loginSchema, type LoginFormType} from '@/lib/zodSchema'
 
 interface LoginFormProps {
   onChangeMode?: (mode: string) => void;
@@ -28,7 +27,7 @@ interface LoginFormProps {
 
 export default function LoginForm(props: LoginFormProps) {
   const { onChangeMode = () => {} } = props;
-  const form = useForm<LoginFormValues>({
+  const form = useForm<LoginFormType>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       username: "",
@@ -36,10 +35,28 @@ export default function LoginForm(props: LoginFormProps) {
     },
   });
 
-  function onSubmit(values: LoginFormValues) {
-    console.log("提交的数据:", values);
-    // 这里可以 fetch('/api/login', { method: 'POST', body: JSON.stringify(values) })
+  const { trigger, isMutating } = useSWRMutation(
+    API.auth.login,
+    (_, { arg }: { arg: LoginFormType }) => {
+      return authApi.login(arg);
+    },
+    {
+      onSuccess: (data) => {
+        if (data?.data?.token) {
+          setToken(data.data.token);
+        }
+        toast.success("登录成功");
+      }
+    }
+  );
+
+  async function onSubmit(values: LoginFormType) {
+    trigger(values);
   }
+
+  useEffect(() => {
+    form.reset();
+  }, [form]);
 
   return (
     <Form {...form}>
@@ -62,7 +79,7 @@ export default function LoginForm(props: LoginFormProps) {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>用户名</FormLabel>
+              <FormLabel>密码</FormLabel>
               <FormControl>
                 <Input
                   {...field}
@@ -83,7 +100,8 @@ export default function LoginForm(props: LoginFormProps) {
           <Button variant="link">忘记密码？</Button>
         </div>
 
-        <Button type="submit" className="w-full" size="lg">
+        <Button type="submit" className="w-full" size="lg" disabled={isMutating}>
+          {isMutating && <Spinner className="size-4" />}
           登录
         </Button>
 
