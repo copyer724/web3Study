@@ -1,7 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import useSWRMutation from "swr/mutation";
 import { toast } from "sonner";
 import {
   Form,
@@ -15,11 +14,12 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { API, authApi } from "@/lib/api/apis";
+import { authApi } from "@/lib/api/apis";
 import { Spinner } from "@/components/ui/spinner";
 import { setToken } from "@/lib/auth/token";
 
 import { loginSchema, type LoginFormType} from '@/lib/utils/zodSchema'
+import { useUserStore } from "@/stores/user";
 
 interface LoginFormProps {
   onChangeMode?: (mode: string) => void;
@@ -27,6 +27,8 @@ interface LoginFormProps {
 
 export default function LoginForm(props: LoginFormProps) {
   const { onChangeMode = () => {} } = props;
+  const { setUserInfo } = useUserStore();
+  const [loading, setLoading] = useState(false)
   const form = useForm<LoginFormType>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -35,23 +37,24 @@ export default function LoginForm(props: LoginFormProps) {
     },
   });
 
-  const { trigger, isMutating } = useSWRMutation(
-    API.auth.login,
-    (_, { arg }: { arg: LoginFormType }) => {
-      return authApi.login(arg);
-    },
-    {
-      onSuccess: (data) => {
-        if (data?.data?.token) {
-          setToken(data.data.token);
-        }
-        toast.success("登录成功");
-      }
-    }
-  );
-
   async function onSubmit(values: LoginFormType) {
-    trigger(values);
+    try {
+      setLoading(true)
+      const res = await authApi.login(values);
+      if (res.data?.token) {
+        setToken(res.data.token);
+      } else {
+        return
+      }
+      const userInfo = await authApi.getUserInfo();
+      if (userInfo.data) {
+        setUserInfo(userInfo.data);
+      }
+      setLoading(false)
+      toast.success("登录成功");
+    } catch {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -68,7 +71,7 @@ export default function LoginForm(props: LoginFormProps) {
             <FormItem>
               <FormLabel>用户名</FormLabel>
               <FormControl>
-                <Input {...field} type="text" placeholder="请输入用户名" />
+                <Input {...field} type="text" placeholder="请输入用户名" autoComplete="username" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -100,8 +103,8 @@ export default function LoginForm(props: LoginFormProps) {
           <Button variant="link">忘记密码？</Button>
         </div>
 
-        <Button type="submit" className="w-full" size="lg" disabled={isMutating}>
-          {isMutating && <Spinner className="size-4" />}
+        <Button type="submit" className="w-full" size="lg" disabled={loading}>
+          {loading && <Spinner className="size-4" />}
           登录
         </Button>
 

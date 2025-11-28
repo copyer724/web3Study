@@ -11,6 +11,7 @@ const defaultConfig: FetchClientInstance = {
     requestInterceptor: [
       async (context: RequestContext) => {
         const token = getToken()
+        console.log('token', token)
         if (token) {
           // 添加 Authorization header
           context.options.headers = {
@@ -26,6 +27,7 @@ const defaultConfig: FetchClientInstance = {
       async (context: ResponseContext) => {
         const { response } = context;
         const data = await response.json();
+        console.log('data', data)
         if(data.code !== 0) {
           toast.error(data?.msg || '请求失败');
           throw new Error(JSON.stringify(data));

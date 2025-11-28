@@ -4,18 +4,19 @@ import { verify } from '@/lib/auth/jwt'
 import { USER_ID_HEADER } from '@/lib/auth/server'
 
 /* 白名单 */
-const PUBLIC = ['/api/auth/register', '/api/auth/login', '/api/article/list']
+const PUBLIC = ['/api/auth/register', '/api/auth/login', '/api/article/list', '/api/article/detail']
 
-export function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname
-  
+
   if (pathname.startsWith('/api/')) {
     if (PUBLIC.includes(pathname)) {
       return NextResponse.next()
     }
 
-    const authHeader = req.headers.get('authorization')
-    const token = authHeader?.replace('Bearer ', '')
+    // HTTP headers 不区分大小写，但统一使用小写
+    const authHeader = req.headers.get('authorization') || req.headers.get('Authorization')
+    const token = authHeader?.replace(/^Bearer\s+/i, '')
     
     if (!token) {
       return NextResponse.json(
@@ -25,7 +26,7 @@ export function middleware(req: NextRequest) {
     }
 
     try {
-      const decoded = verify(token)
+      const decoded = await verify(token)
       const requestHeaders = new Headers(req.headers)
       requestHeaders.set(USER_ID_HEADER, decoded.uid)
       
@@ -34,9 +35,16 @@ export function middleware(req: NextRequest) {
           headers: requestHeaders,
         },
       })
-    } catch {
+    } catch (error: any) {
+      // 输出详细错误信息，方便调试
+      console.error('Token 验证失败:', error.name, error.message)
       return NextResponse.json(
-        { code: 401, msg: 'Token 无效或已过期' },
+        { 
+          code: 401, 
+          msg: error.code === 'ERR_JWT_EXPIRED' || error.name === 'JWTExpired'
+            ? 'Token 已过期，请重新登录' 
+            : 'Token 无效，请重新登录'
+        },
         { status: 401 }
       )
     }

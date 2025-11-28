@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     }
 
     // ---- 4. 生成 JWT token ----
-    const token = sign(user.id.toString())
+    const token = await sign(user.id.toString())
 
     // ---- 5. 返回成功（不返回密码等敏感信息）----
     return NextResponse.json({

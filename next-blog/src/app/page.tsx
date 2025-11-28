@@ -1,38 +1,13 @@
-import { Header } from '@/components/Header'
-import { Sidebar } from '@/components/Sidebar'
-import { ArticleCard } from '@/components/ArticleCard'
-import { Button } from '@/components/ui/button'
-import { mockArticles } from '@/lib/data'
+import { redirect, permanentRedirect } from 'next/navigation'
 
-export default function Home() {
+export default function Page() {
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <div className="container mx-auto px-4 py-6 h-[calc(100vh-4rem)]">
-        <div className="flex gap-6 items-start h-full">
-          {/* 主内容区 */}
-          <main className="flex-1 space-y-4 max-w-4xl h-full overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
-            {/* 文章列表 */}
-            <div className="space-y-4">
-              {mockArticles.map((article) => (
-                <ArticleCard key={article.id} article={article} />
-              ))}
-            </div>
-
-            {/* 加载更多 */}
-            <div className="flex justify-center pt-6">
-              <Button variant="ghost" size="sm">
-                加载更多
-              </Button>
-            </div>
-          </main>
-
-          {/* 侧边栏 - 固定定位 */}
-          <aside className="w-80 hidden lg:block shrink-0">
-            <Sidebar />
-          </aside>
-        </div>
-      </div>
-    </div>
+    redirect('/article')
   )
 }
+
+/** 
+ * 理解 permanentRedirect 和 redirect 的区别
+ * permanentRedirect 是永久重定向，会告诉浏览器这个资源已经不存在了，以后不要再来访问了 308
+ * redirect 是临时重定向，会告诉浏览器这个资源还在，只是暂时不在了，以后还会再来访问 307
+ */

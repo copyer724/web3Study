@@ -1,6 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
-import { TagManager } from '@/components/TagManager'
+import { TagManager } from './TagManager'
 import { hotTags } from '@/lib/data'
 
 export function Sidebar() {
@@ -11,7 +11,8 @@ export function Sidebar() {
         <CardContent className="pt-6">
           <div className="flex flex-col items-center text-center space-y-4">
             <Avatar className="h-20 w-20">
-              <AvatarImage src="https://api.dicebear.com/7.x/avataaars/svg?seed=blog" alt="博主" />
+              {/* 会默认读取 public 中的图片 */}
+              <AvatarImage src="/author.png" alt="博主" />
               <AvatarFallback>博主</AvatarFallback>
             </Avatar>
             <div>

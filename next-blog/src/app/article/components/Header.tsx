@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Search, Menu } from 'lucide-react'
 import Link from 'next/link'
+import ShowLoginButton from './UserLogin'
 
 export function Header() {
   return (
@@ -31,11 +32,10 @@ export function Header() {
         {/* 操作按钮 */}
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" className="hidden md:flex">
-            写文章
+            <Link href="/login">写文章</Link>
           </Button>
-          <Button variant="default" size="sm" className="hidden md:flex" asChild>
-            <Link href="/login">登录</Link>
-          </Button>
+          {/* 登录按钮 */}
+          <ShowLoginButton />
           <Button variant="ghost" size="icon" className="md:hidden">
             <Menu className="h-5 w-5" />
           </Button>

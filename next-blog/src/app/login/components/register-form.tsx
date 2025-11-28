@@ -71,7 +71,7 @@ export default function RegisterForm(props: RegisterFormProps) {
             <FormItem>
               <FormLabel>用户名</FormLabel>
               <FormControl>
-                <Input {...field} type="text" placeholder="请输入用户名" />
+                <Input {...field} type="text" placeholder="请输入用户名" autoComplete="username" />
               </FormControl>
               <FormMessage />
             </FormItem>
