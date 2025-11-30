@@ -1,7 +1,6 @@
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
-import { TagManager } from './TagManager'
-import { hotTags } from '@/lib/data'
+import { TagManager } from './tagManager'
 
 export function Sidebar() {
   return (
@@ -27,7 +26,7 @@ export function Sidebar() {
                 <div className="text-muted-foreground">文章</div>
               </div>
               <div className="text-center">
-                <div className="font-semibold">{hotTags.length}</div>
+                <div className="font-semibold">-</div>
                 <div className="text-muted-foreground">标签</div>
               </div>
             </div>
@@ -36,7 +35,7 @@ export function Sidebar() {
       </Card>
 
       {/* 标签管理 */}
-      <TagManager initialTags={hotTags} />
+      <TagManager />
     </aside>
   )
 }

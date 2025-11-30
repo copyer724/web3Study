@@ -28,6 +28,14 @@ export interface UserInfoResponseData {
   createdAt: string
 }
 
+export interface Category {
+  id: number
+  name: string
+  order: number
+  createdAt: string
+  updatedAt: string
+}
+
 export const API = {
   auth: {
     register: '/api/auth/register',
@@ -39,7 +47,10 @@ export const API = {
     create: '/api/article/create',
     update: '/api/article/update',
     delete: '/api/article/delete',
-  }
+  },
+  category: {
+    path: '/api/category',
+  },
 } as const
 
 /** promise 类型包装 */
@@ -64,5 +75,37 @@ export const authApi = {
   /** 获取用户信息 */
   getUserInfo: (): Promise<ApiResponse<UserInfoResponseData>> => {
     return apiCall(http.get(API.auth.getUserInfo))
+  },
+}
+
+
+export interface Tag {
+  id: number
+  name: string
+  order: number
+  created_at: string
+  updated_at: string
+  articleCount: number
+}
+
+export const categoryApi = {
+  /** 添加标签 */
+  add: (name: string): Promise<ApiResponse<Tag>> => {
+    return apiCall(http.post(API.category.path, {
+      body: { name }
+    }))
+  },
+  /** 更新标签 */
+  update: (id: number, name: string): Promise<ApiResponse<Tag>> => {
+    return apiCall(http.put(API.category.path, {
+      body: { id, name }
+    }))
+  },
+  /** 删除标签 */
+  delete: (params: { id?: number; name?: string }): Promise<ApiResponse<void>> => {
+    const queryParams = new URLSearchParams()
+    if (params.id) queryParams.append('id', params.id.toString())
+    if (params.name) queryParams.append('name', params.name)
+    return apiCall(http.delete(`${API.category.path}?${queryParams.toString()}`))
   },
 }
