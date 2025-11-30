@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter } from 'next/navigation'
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -27,6 +28,7 @@ interface LoginFormProps {
 
 export default function LoginForm(props: LoginFormProps) {
   const { onChangeMode = () => {} } = props;
+  const router = useRouter();
   const { setUserInfo } = useUserStore();
   const [loading, setLoading] = useState(false)
   const form = useForm<LoginFormType>({
@@ -44,15 +46,17 @@ export default function LoginForm(props: LoginFormProps) {
       if (res.data?.token) {
         setToken(res.data.token);
       } else {
-        return
+        throw new Error("登录失败");
       }
       const userInfo = await authApi.getUserInfo();
       if (userInfo.data) {
         setUserInfo(userInfo.data);
+        router.push("/");
       }
       setLoading(false)
       toast.success("登录成功");
     } catch {
+      toast.error("登录失败");
       setLoading(false)
     }
   }
