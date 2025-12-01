@@ -33,3 +33,13 @@ export const registerSchema = z.object({
 
 export type RegisterFormType = z.infer<typeof registerSchema>;
 
+/** 文章表单验证 */
+export const articleSchema = z.object({
+  title: z.string().min(1, '标题不能为空').max(200, '标题不能超过200字符'),
+  excerpt: z.string().min(1, '摘要不能为空').max(500, '摘要不能超过500字符'),
+  content: z.string().min(1, '内容不能为空'),
+  categoryIds: z.array(z.number()).min(1, '至少选择一个分类'),
+});
+
+export type ArticleFormType = z.infer<typeof articleSchema>;
+

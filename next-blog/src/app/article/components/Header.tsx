@@ -32,7 +32,7 @@ export function Header() {
         {/* 操作按钮 */}
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" className="hidden md:flex">
-            <Link href="/login">写文章</Link>
+            <Link href="/article/create">写文章</Link>
           </Button>
           {/* 登录按钮 */}
           <ShowLoginButton />

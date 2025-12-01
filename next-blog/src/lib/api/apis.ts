@@ -34,6 +34,7 @@ export interface Category {
   order: number
   createdAt: string
   updatedAt: string
+  articleCount?: number
 }
 
 export const API = {
@@ -43,10 +44,8 @@ export const API = {
     getUserInfo: '/api/auth/getUserInfo',
   },
   article: {
-    list: '/api/article/list',
+    list: '/api/article',
     create: '/api/article/create',
-    update: '/api/article/update',
-    delete: '/api/article/delete',
   },
   category: {
     path: '/api/category',
@@ -89,6 +88,10 @@ export interface Tag {
 }
 
 export const categoryApi = {
+  /** 获取分类列表 */
+  list: (): Promise<ApiResponse<Category[]>> => {
+    return apiCall(http.get(API.category.path))
+  },
   /** 添加标签 */
   add: (name: string): Promise<ApiResponse<Tag>> => {
     return apiCall(http.post(API.category.path, {
@@ -107,5 +110,55 @@ export const categoryApi = {
     if (params.id) queryParams.append('id', params.id.toString())
     if (params.name) queryParams.append('name', params.name)
     return apiCall(http.delete(`${API.category.path}?${queryParams.toString()}`))
+  },
+}
+
+// 文章相关类型
+export interface Article {
+  id: number
+  title: string
+  excerpt: string
+  content: string
+  authorId: number
+  categoryId: number | null
+  categories: Array<{ id: number; name: string }>
+  likeCount: number
+  commentCount: number
+  favoriteCount: number
+  viewCount: number
+  status: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CreateArticleData {
+  title: string
+  excerpt: string
+  content: string
+  categoryIds: number[]
+}
+
+export interface UpdateArticleData extends CreateArticleData {}
+
+export const articleApi = {
+  /** 获取文章详情 */
+  getDetail: (id: number): Promise<ApiResponse<Article>> => {
+    return apiCall(http.get(`/api/article/${id}`))
+  },
+  /** 创建文章 */
+  create: (data: CreateArticleData): Promise<ApiResponse<{ id: number }>> => {
+    return apiCall(http.post(API.article.create, {
+      body: data
+    }))
+  },
+  /** 更新文章 */
+  update: (id: number, data: UpdateArticleData): Promise<ApiResponse<void>> => {
+    return apiCall(http.put(`/api/article/${id}`, {
+      body: data
+    }))
+  },
+  /** 删除文章 */
+  delete: (id: number): Promise<ApiResponse<void>> => {
+    return apiCall(http.delete(`/api/article/${id}`))
   },
 }
