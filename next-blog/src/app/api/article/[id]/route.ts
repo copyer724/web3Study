@@ -1,7 +1,7 @@
 import { NextResponse, NextRequest } from "next/server";
-import { db } from "@/lib/db/supabase";
+import { db } from "@/lib/supabase";
 import { requireUserId } from "@/lib/auth/server";
-import { articleSchema } from "@/lib/utils/zodSchema";
+import { articleSchema } from "@/lib/zodSchema";
 
 // 获取文章详情
 export async function GET(

@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { articleSchema, ArticleFormType } from '@/lib/utils/zodSchema'
-import { articleApi } from '@/lib/api/apis'
+import { articleSchema, ArticleFormType } from '@/lib/zodSchema'
+import { articleApi } from '@/apis'
 import { TiptapEditor } from '@/components/article/TiptapEditor'
 import { CategorySelector } from '@/components/article/CategorySelector'
 import { Button } from '@/components/ui/button'
@@ -58,7 +58,7 @@ export default function CreateArticlePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* 固定头部 */}
-      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
+      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 border-b">
         <div className="container mx-auto px-4 py-4 max-w-5xl">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">

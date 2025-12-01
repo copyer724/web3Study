@@ -1,7 +1,7 @@
 import { FetchClient } from '@copyer/fetch'
 import type { FetchClientInstance, RequestContext, ResponseContext} from '@copyer/fetch'
 import { toast } from "sonner";
-import { getToken, removeToken } from '../auth/token'
+import { getToken, removeToken } from '@/lib/auth/token'
 
 /**
  * 跳转到登录页面

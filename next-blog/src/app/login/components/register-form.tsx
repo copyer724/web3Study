@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import useSWRMutation from "swr/mutation";
 import { toast } from "sonner";
-import { authApi } from "@/lib/api/apis";
+import { authApi, ApiPaths } from "@/apis";
 
 import {
   Form,
@@ -17,8 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-import { API } from "@/lib/api/apis";
-import { registerSchema, type RegisterFormType} from '@/lib/utils/zodSchema'
+import { registerSchema, type RegisterFormType} from '@/lib/zodSchema'
 
 interface RegisterFormProps {
   onChangeMode?: (mode: string) => void;
@@ -41,7 +40,7 @@ export default function RegisterForm(props: RegisterFormProps) {
   }
 
   const { trigger, isMutating } = useSWRMutation(
-    API.auth.register,
+    ApiPaths.auth.register,
     (_, { arg }: { arg: RegisterFormType }) => {
       return authApi.register(arg);
     },

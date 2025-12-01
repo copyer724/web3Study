@@ -8,7 +8,7 @@ import { TagCard, type Tag } from "./card";
 import { toast } from "sonner";
 import { TagEdit } from "./edit";
 
-import { categoryApi } from "@/lib/api/apis"
+import { categoryApi } from "@/apis"
 
 interface TagManagerClientProps {
   initialTags: Tag[];

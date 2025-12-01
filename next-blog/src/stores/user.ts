@@ -2,7 +2,7 @@
 
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
-import { type UserInfoResponseData} from '@/lib/api/apis'
+import { type UserInfoResponseData} from '@/apis'
 
 const defaultUser: UserInfoResponseData = {
   id: 0,

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { db } from "@/lib/db/supabase";
-import { registerSchema, z } from '@/lib/utils/zodSchema'
+import { db } from "@/lib/supabase";
+import { registerSchema, z } from '@/lib/zodSchema'
 
 
 export async function POST(req: NextRequest) {

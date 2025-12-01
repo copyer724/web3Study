@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
-import { db } from '@/lib/db/supabase'
-import { loginSchema, z } from '@/lib/utils/zodSchema'
+import { db } from '@/lib/supabase'
+import { loginSchema, z } from '@/lib/zodSchema'
 import { sign } from '@/lib/auth/jwt'
 
 export async function POST(req: NextRequest) {

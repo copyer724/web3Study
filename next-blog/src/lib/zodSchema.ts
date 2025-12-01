@@ -42,4 +42,3 @@ export const articleSchema = z.object({
 });
 
 export type ArticleFormType = z.infer<typeof articleSchema>;
-

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { articleApi } from '@/lib/api/apis'
+import { articleApi } from '@/apis'
 import { RichTextRenderer } from '@/components/article/RichTextRenderer'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'

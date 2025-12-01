@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { TagManagerSkeleton } from "../../../../components/skeleton";
 import { TagManagerClient } from "./client";
-import { getCategories } from "@/lib/api/actions";
+import { getCategories } from "@/apis/action";
 
 export async function TagManager() {
   return (

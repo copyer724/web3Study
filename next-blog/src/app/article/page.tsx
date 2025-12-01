@@ -2,9 +2,9 @@ import { Header } from './components/Header'
 import { Sidebar } from './components/Sidebar'
 import { ArticleCard } from './components/ArticleCard'
 import { Button } from '@/components/ui/button'
-import { mockArticles } from '@/lib/data'
 
 export default function Home() {
+  const articles: any[] = []
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -14,7 +14,7 @@ export default function Home() {
           <main className="flex-1 space-y-4 max-w-4xl h-full overflow-y-auto scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
             {/* 文章列表 */}
             <div className="space-y-4">
-              {mockArticles.map((article) => (
+              {articles.map((article) => (
                 <ArticleCard key={article.id} article={article} />
               ))}
             </div>

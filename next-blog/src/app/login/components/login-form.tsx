@@ -15,11 +15,11 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { authApi } from "@/lib/api/apis";
+import { authApi } from "@/apis";
 import { Spinner } from "@/components/ui/spinner";
 import { setToken } from "@/lib/auth/token";
 
-import { loginSchema, type LoginFormType} from '@/lib/utils/zodSchema'
+import { loginSchema, type LoginFormType} from '@/lib/zodSchema'
 import { useUserStore } from "@/stores/user";
 
 interface LoginFormProps {
