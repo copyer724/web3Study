@@ -21,7 +21,7 @@ export async function GET(
 
     // 查询文章
     const { data: article, error: articleError } = await db
-      .from('articles')
+      .from('article')
       .select('*')
       .eq('id', articleId)
       .single();
@@ -35,7 +35,7 @@ export async function GET(
 
     // 查询文章的分类
     const { data: articleCategories } = await db
-      .from('article_categories')
+      .from('article_category')
       .select('category_id')
       .eq('article_id', articleId);
 
@@ -62,7 +62,6 @@ export async function GET(
       excerpt: article.excerpt,
       content: article.content,
       authorId: article.author_id,
-      categoryId: article.category_id,
       categories: categories,
       likeCount: article.like_count,
       commentCount: article.comment_count,
@@ -75,12 +74,9 @@ export async function GET(
 
     // 增加阅读数
     await db
-      .from('articles')
+      .from('article')
       .update({ view_count: (article.view_count || 0) + 1 })
       .eq('id', articleId)
-      .catch(() => {
-        // 忽略错误，不影响返回
-      });
 
     return NextResponse.json({
       code: 0,
@@ -119,7 +115,7 @@ export async function PUT(
 
     // 检查文章是否存在且属于当前用户
     const { data: article } = await db
-      .from('articles')
+      .from('article')
       .select('author_id')
       .eq('id', articleId)
       .single();
@@ -140,12 +136,11 @@ export async function PUT(
 
     // 更新文章
     const { error: updateError } = await db
-      .from('articles')
+      .from('article')
       .update({
         title: title.trim(),
         excerpt: excerpt.trim(),
         content: content,
-        category_id: categoryIds[0] || null,
         updated_at: new Date().toISOString(),
       })
       .eq('id', articleId);
@@ -161,7 +156,7 @@ export async function PUT(
     // 更新分类关联
     // 1. 删除旧的关联
     await db
-      .from('article_categories')
+      .from('article_category')
       .delete()
       .eq('article_id', articleId);
 
@@ -226,7 +221,7 @@ export async function DELETE(
 
     // 检查文章是否存在且属于当前用户
     const { data: article } = await db
-      .from('articles')
+      .from('article')
       .select('author_id')
       .eq('id', articleId)
       .single();
@@ -247,7 +242,7 @@ export async function DELETE(
 
     // 删除文章（级联删除会自动删除关联的分类、评论、点赞、收藏）
     const { error: deleteError } = await db
-      .from('articles')
+      .from('article')
       .delete()
       .eq('id', articleId);
 

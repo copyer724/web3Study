@@ -1,15 +1,7 @@
 'use client'
 
 import { Badge } from '@/components/ui/badge'
-
-export interface Tag {
-  id: number;
-  name: string;
-  order: number;
-  created_at: string;
-  updated_at: string;
-  articleCount: number
-}
+import { Tag } from '@/apis/types'
 
 interface TagCardProps {
   tags: Tag[]

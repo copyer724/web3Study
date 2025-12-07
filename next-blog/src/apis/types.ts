@@ -24,6 +24,15 @@ export interface RegisterResponseData {
 }
 
 /**
+ * server action common response
+ */
+export type ResponseCommonAction<T = any> ={
+  success: boolean
+  message: string|null
+  data?: T
+}
+
+/**
  * userInfo response
  */
 export interface UserInfoResponseData {
@@ -66,7 +75,6 @@ export interface Article {
   excerpt: string
   content: string
   authorId: number
-  categoryId: number | null
   categories: Array<{ id: number; name: string }>
   likeCount: number
   commentCount: number

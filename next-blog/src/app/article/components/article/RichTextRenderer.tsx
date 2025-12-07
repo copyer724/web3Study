@@ -1,28 +1,7 @@
 'use client'
 
-import { useMemo } from 'react'
-import { generateHTML } from '@tiptap/html'
-import StarterKit from '@tiptap/starter-kit'
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
-import { lowlight } from 'lowlight'
-import javascript from 'highlight.js/lib/languages/javascript'
-import typescript from 'highlight.js/lib/languages/typescript'
-import python from 'highlight.js/lib/languages/python'
-import java from 'highlight.js/lib/languages/java'
-import css from 'highlight.js/lib/languages/css'
-import html from 'highlight.js/lib/languages/xml'
-import json from 'highlight.js/lib/languages/json'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism'
-
-// 注册语言
-lowlight.registerLanguage('javascript', javascript)
-lowlight.registerLanguage('typescript', typescript)
-lowlight.registerLanguage('python', python)
-lowlight.registerLanguage('java', java)
-lowlight.registerLanguage('css', css)
-lowlight.registerLanguage('html', html)
-lowlight.registerLanguage('json', json)
 
 interface RichTextRendererProps {
   content: string
@@ -30,31 +9,6 @@ interface RichTextRendererProps {
 }
 
 export function RichTextRenderer({ content, className }: RichTextRendererProps) {
-  const html = useMemo(() => {
-    try {
-      const json = JSON.parse(content)
-      return generateHTML(json, [
-        StarterKit.configure({
-          codeBlock: false,
-        }),
-        CodeBlockLowlight.configure({
-          lowlight,
-        }),
-      ])
-    } catch (error) {
-      console.error('解析内容失败:', error)
-      return ''
-    }
-  }, [content])
-
-  // 处理代码块高亮
-  const processedHtml = useMemo(() => {
-    if (!html) return ''
-    
-    // 使用正则表达式提取代码块并替换为高亮组件
-    // 这里我们使用一个简单的方案：先渲染HTML，然后在客户端处理代码块
-    return html
-  }, [html])
 
   // 解析JSON并渲染
   const renderContent = () => {
@@ -90,13 +44,14 @@ export function RichTextRenderer({ content, className }: RichTextRendererProps) 
         )
 
       case 'heading':
-        const HeadingTag = `h${node.attrs?.level || 1}` as keyof JSX.IntrinsicElements
+        const level = node.attrs?.level || 1
+        const HeadingComponent = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'
         return (
-          <HeadingTag>
+          <HeadingComponent>
             {node.content?.map((child: any, index: number) => (
               <span key={index}>{renderNode(child)}</span>
             ))}
-          </HeadingTag>
+          </HeadingComponent>
         )
 
       case 'text':

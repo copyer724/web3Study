@@ -2,7 +2,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Heart, MessageCircle, Eye } from 'lucide-react'
-import { Article } from '@/lib/data'
+import { type Article } from '@/apis/types'
 import Link from 'next/link'
 
 interface ArticleCardProps {

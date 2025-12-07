@@ -13,13 +13,13 @@ type FormType = "login" | "register";
 export default function AuthContainer() {
   const [formType, setFormType] = useState<FormType>("login");
   return (
-    <div className="relative w-full max-w-md h-[550px]">
+    <div className="relative w-full max-w-md min-h-[550px]">
       {/* 登录卡片 */}
       <Card
-        className={`w-full shadow-xl transition-all duration-500 ease-in-out absolute inset-0 ${
+        className={`w-full shadow-xl transition-all duration-500 ease-in-out ${
           formType === "login"
-            ? "opacity-100 translate-x-0 z-10"
-            : "opacity-0 -translate-x-full z-0 pointer-events-none"
+            ? "opacity-100 translate-x-0 z-10 relative"
+            : "opacity-0 translate-x-full absolute inset-0 z-0 pointer-events-none"
         }`}
       >
         <AuthHeader
@@ -37,7 +37,7 @@ export default function AuthContainer() {
         className={`w-full shadow-xl transition-all duration-500 ease-in-out ${
           formType === "register"
             ? "opacity-100 translate-x-0 z-10 relative"
-            : "opacity-0 translate-x-full absolute z-0 pointer-events-none"
+            : "opacity-0 translate-x-full absolute inset-0 z-0 pointer-events-none"
         }`}
       >
         <AuthHeader

@@ -22,7 +22,6 @@ const defaultConfig: FetchClientInstance = {
     requestInterceptor: [
       async (context: RequestContext) => {
         const token = getToken()
-        console.log('token', token)
         if (token) {
           // 添加 Authorization header
           context.options.headers = {
@@ -38,7 +37,6 @@ const defaultConfig: FetchClientInstance = {
       async (context: ResponseContext) => {
         const { response } = context;
         const data = await response.json();
-        console.log('data', data)
         if(data.code === 401) {
           toast.error('登录过期，请重新登录');
           // 跳转到登录页面

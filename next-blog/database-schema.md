@@ -113,7 +113,6 @@ CREATE INDEX idx_categories_name ON categories(name);
 | excerpt | TEXT | | 文章摘要 |
 | content | TEXT | NOT NULL | 文章内容（Tiptap JSON 格式） |
 | author_id | BIGINT | NOT NULL, FOREIGN KEY | 作者ID（关联users表） |
-| category_id | BIGINT | FOREIGN KEY | 主分类ID（关联categories表，可选） |
 | like_count | INTEGER | DEFAULT 0 | 点赞数（冗余字段） |
 | comment_count | INTEGER | DEFAULT 0 | 评论数（冗余字段） |
 | favorite_count | INTEGER | DEFAULT 0 | 收藏数（冗余字段） |
@@ -125,14 +124,12 @@ CREATE INDEX idx_categories_name ON categories(name);
 **索引：**
 - PRIMARY KEY (id)
 - INDEX (author_id)
-- INDEX (category_id)
 - INDEX (created_at)
 - INDEX (status)
 - FULLTEXT INDEX (title, content) -- 全文搜索（PostgreSQL 使用 GIN）
 
 **外键：**
 - FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
-- FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
 
 **SQL 创建语句：**
 ```sql
@@ -143,7 +140,6 @@ CREATE TABLE articles (
   excerpt TEXT,
   content TEXT NOT NULL,
   author_id BIGINT NOT NULL,
-  category_id BIGINT,
   like_count INTEGER DEFAULT 0,
   comment_count INTEGER DEFAULT 0,
   favorite_count INTEGER DEFAULT 0,
@@ -152,12 +148,10 @@ CREATE TABLE articles (
   created_at TIMESTAMP DEFAULT NOW(),
   updated_at TIMESTAMP DEFAULT NOW(),
   
-  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+  FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE INDEX idx_articles_author_id ON articles(author_id);
-CREATE INDEX idx_articles_category_id ON articles(category_id);
 CREATE INDEX idx_articles_created_at ON articles(created_at DESC);
 CREATE INDEX idx_articles_status ON articles(status);
 
@@ -166,7 +160,7 @@ CREATE INDEX idx_articles_fulltext ON articles USING GIN(to_tsvector('english', 
 ```
 
 **设计说明：**
-- ✅ 保留 `category_id` 作为**主分类**，便于快速查询和排序
+- ✅ **多分类支持**：通过 `article_categories` 中间表实现文章多分类，不再使用 `category_id` 字段
 - ✅ 添加 `view_count` 字段，统计文章阅读量
 - ✅ 添加 `status` 字段，支持草稿和发布状态
 - ✅ 使用 `TEXT` 类型存储 Tiptap JSON 内容（PostgreSQL TEXT 无长度限制）
@@ -405,8 +399,8 @@ users (1) ──< (N) articles
 **创建文章时关联分类：**
 ```sql
 -- 1. 插入文章
-INSERT INTO articles (title, content, author_id, category_id, excerpt)
-VALUES (?, ?, ?, ?, ?) RETURNING id;
+INSERT INTO articles (title, content, author_id, excerpt)
+VALUES (?, ?, ?, ?) RETURNING id;
 
 -- 2. 关联分类（批量插入）
 INSERT INTO article_categories (article_id, category_id)

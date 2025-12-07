@@ -4,11 +4,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Edit2, Check } from "lucide-react";
-import { TagCard, type Tag } from "./card";
 import { toast } from "sonner";
 import { TagEdit } from "./edit";
 
-import { categoryApi } from "@/apis"
+import { categoryApi } from "@/apis/clients/category"
+import { Tag } from '@/apis/types'
 
 interface TagManagerClientProps {
   initialTags: Tag[];

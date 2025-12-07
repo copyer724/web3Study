@@ -6,11 +6,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { articleSchema, ArticleFormType } from '@/lib/zodSchema'
 import { articleApi } from '@/apis'
-import { TiptapEditor } from '@/components/article/TiptapEditor'
-import { CategorySelector } from '@/components/article/CategorySelector'
+import { TiptapEditor } from '@/app/article/components/article/TiptapEditor'
+import { CategorySelector } from '@/app/article/components/article/CategorySelector'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from "@/components/ui/textarea"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { toast } from 'sonner'
 import { ArrowLeft, Save } from 'lucide-react'
@@ -40,12 +41,13 @@ export default function CreateArticlePage() {
       setLoading(true)
       const res = await articleApi.create({
         ...data,
+        categoryIds: data.categoryIds || [],
         content,
       })
 
       if (res.code === 0) {
         toast.success('文章创建成功')
-        router.push(`/article/${res.data?.id}`)
+        router.replace(`/article/${res.data?.id}`)
       }
     } catch (error: any) {
       console.error('创建文章失败:', error)
@@ -129,11 +131,13 @@ export default function CreateArticlePage() {
                     文章摘要 <span className="text-destructive">*</span>
                   </FormLabel>
                   <FormControl>
-                    <Input
+                    <Textarea
                       placeholder="请输入文章摘要（最多500字符）"
+                      rows={4}
                       maxLength={500}
                       {...field}
-                    />
+                    >
+                    </Textarea>
                   </FormControl>
                   <FormMessage />
                   <div className="text-xs text-muted-foreground text-right">
@@ -142,7 +146,6 @@ export default function CreateArticlePage() {
                 </FormItem>
               )}
             />
-
             {/* 分类 */}
             <FormField
               control={form.control}
@@ -150,11 +153,11 @@ export default function CreateArticlePage() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    文章分类 <span className="text-destructive">*</span>
+                    文章分类
                   </FormLabel>
                   <FormControl>
                     <CategorySelector
-                      selectedIds={field.value}
+                      selectedIds={field.value || []}
                       onChange={field.onChange}
                     />
                   </FormControl>

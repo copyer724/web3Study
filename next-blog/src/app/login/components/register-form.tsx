@@ -1,10 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useActionState, useCallback, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import useSWRMutation from "swr/mutation";
 import { toast } from "sonner";
-import { authApi, ApiPaths } from "@/apis";
-
 import {
   Form,
   FormControl,
@@ -17,10 +14,16 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-import { registerSchema, type RegisterFormType} from '@/lib/zodSchema'
+import { registerSchema, type RegisterFormType} from '@/apis/zodSchema'
+import { registerAction, type ResponseCommonAction } from '@/apis/actions/auth'
 
 interface RegisterFormProps {
   onChangeMode?: (mode: string) => void;
+}
+
+const initActionState: ResponseCommonAction = {
+  success: false,
+  message: null,
 }
 
 export default function RegisterForm(props: RegisterFormProps) {
@@ -35,30 +38,28 @@ export default function RegisterForm(props: RegisterFormProps) {
     },
   });
 
-  const toggleLogin = () => {
-    onChangeMode("login");
-  }
+  const [state, formAction] = useActionState(registerAction, initActionState)
+  const [isPending, startTransition] = useTransition()
 
-  const { trigger, isMutating } = useSWRMutation(
-    ApiPaths.auth.register,
-    (_, { arg }: { arg: RegisterFormType }) => {
-      return authApi.register(arg);
-    },
-    {
-      onSuccess: () => {
-        toast.success("注册成功");
-        toggleLogin()
-      }
-    }
-  );
+  const toggleLogin = useCallback(() => {
+    form.reset();
+    onChangeMode("login");
+  }, [form, onChangeMode])
 
   async function onSubmit(values: RegisterFormType) {
-    trigger(values);
+    startTransition(() => {
+      formAction(values);
+    })
   }
 
   useEffect(() => {
-    form.reset();
-  }, [form]);
+    if(state.success) {
+      toast.success('注册成功')
+      setTimeout(() => {
+        toggleLogin()
+      }, 1000)
+    }
+  }, [state, toggleLogin]);
 
   return (
     <Form {...form}>
@@ -129,15 +130,16 @@ export default function RegisterForm(props: RegisterFormProps) {
           type="submit"
           className="w-full"
           size="lg"
-          disabled={isMutating}
+          disabled={isPending}
         >
-          {isMutating && <Spinner className="size-4" />}
+          {isPending && <Spinner className="size-4" />}
           注册
         </Button>
 
         <div className="text-center text-sm text-muted-foreground">
+          {/* <button> 元素如果没有明确指定 type 属性，默认是 type="submit"。 */}
           已有账户？
-          <Button variant="link" onClick={toggleLogin}>
+          <Button type="button" variant="link" onClick={toggleLogin}>
             立即登录
           </Button>
         </div>

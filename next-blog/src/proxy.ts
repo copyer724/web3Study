@@ -4,11 +4,11 @@ import { verify } from '@/lib/auth/jwt'
 import { USER_ID_HEADER } from '@/lib/auth/server'
 
 /* 白名单 */
-const PUBLIC = ['/api/auth/register', '/api/auth/login', '/api/article/list', '/api/article/detail']
+const PUBLIC = ['/api/article/list', '/api/article/detail', '/api/category']
 
 export async function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname
-
+  /** 拦截 page handler 请求 */
   if (pathname.startsWith('/api/')) {
     if (PUBLIC.includes(pathname)) {
       return NextResponse.next()
@@ -55,9 +55,3 @@ export async function proxy(req: NextRequest) {
 export const config = {
   matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 }
-
-
-/***
- * 中间件是客户端运行？还是服务端运行？  =====> 服务端
- * 客户端发送的请求，中间件能拦截吗？    =====> 能，但是只能命中一次
- */
