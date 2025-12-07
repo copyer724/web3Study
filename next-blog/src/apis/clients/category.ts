@@ -5,13 +5,13 @@ import { ApiResponse, Tag } from '../types'
 export const categoryApi = {
   /** 添加标签 */
   add: (name: string): Promise<ApiResponse<Tag>> => {
-    return apiCall(http.post('/api/article', {
+    return apiCall(http.post('/api/category', {
       body: { name }
     }))
   },
   /** 更新标签 */
   update: (id: number, name: string): Promise<ApiResponse<Tag>> => {
-    return apiCall(http.put('/api/article', {
+    return apiCall(http.put('/api/category', {
       body: { id, name }
     }))
   },
@@ -20,6 +20,6 @@ export const categoryApi = {
     const queryParams = new URLSearchParams()
     if (params.id) queryParams.append('id', params.id.toString())
     if (params.name) queryParams.append('name', params.name)
-    return apiCall(http.delete(`/api/article?${queryParams.toString()}`))
+    return apiCall(http.delete(`/api/category?${queryParams.toString()}`))
   },
 }

@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { verify } from "@/lib/auth/jwt";
 import { AUTH_KEY } from "@/config";
-import { omit } from '@/lib/utils'
 
 /**
  * error response

@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
+import { cookies } from "next/headers";
 import type { NextRequest } from 'next/server'
 import { verify } from '@/lib/auth/jwt'
 import { USER_ID_HEADER } from '@/lib/auth/server'
+import { AUTH_KEY } from '@/config'
 
 /* 白名单 */
 const PUBLIC = ['/api/article/list', '/api/article/detail', '/api/category']
@@ -14,10 +16,9 @@ export async function proxy(req: NextRequest) {
       return NextResponse.next()
     }
 
-    // HTTP headers 不区分大小写，但统一使用小写
-    const authHeader = req.headers.get('authorization') || req.headers.get('Authorization')
-    const token = authHeader?.replace(/^Bearer\s+/i, '')
-    
+    const cookieStore = await cookies();
+    const token = cookieStore.get(AUTH_KEY)?.value;
+   
     if (!token) {
       return NextResponse.json(
         { code: 401, msg: '未授权，请先登录' },
@@ -36,7 +37,6 @@ export async function proxy(req: NextRequest) {
         },
       })
     } catch (error: any) {
-      // 输出详细错误信息，方便调试
       console.error('Token 验证失败:', error.name, error.message)
       return NextResponse.json(
         { 

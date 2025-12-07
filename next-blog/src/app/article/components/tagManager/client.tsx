@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Edit2, Check } from "lucide-react";
 import { toast } from "sonner";
 import { TagEdit } from "./edit";
+import { TagCard } from './card'
 
 import { categoryApi } from "@/apis/clients/category"
 import { Tag } from '@/apis/types'

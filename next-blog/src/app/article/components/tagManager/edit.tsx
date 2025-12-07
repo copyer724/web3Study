@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Plus, X, Pencil } from "lucide-react";
-import type { Tag } from "./card";
+import { Tag } from "@/apis/types"
 
 interface TagEditProps {
   tags: Tag[];
