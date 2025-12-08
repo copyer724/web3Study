@@ -1,9 +1,9 @@
 import { cookies } from "next/headers";
 import { verify } from "@/lib/auth/jwt";
-import { TOKEN_KEY } from "@/lib/auth/token";
 import { db } from "@/lib/supabase";
 import { Article, ResponseCommonAction } from '../types'
 import {errorResponse, successResponse} from './utils'
+import { AUTH_KEY } from '@/config'
 
 /**
  * 获取文章列表
@@ -140,7 +140,7 @@ export async function getArticleDetail(articleId: number) {
 export async function getCurrentUserId(): Promise<number | null> {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get(TOKEN_KEY)?.value;
+    const token = cookieStore.get(AUTH_KEY)?.value;
     if (!token) {
       return null;
     }
@@ -149,4 +149,9 @@ export async function getCurrentUserId(): Promise<number | null> {
   } catch {
     return null;
   }
+}
+
+
+export async function createArticleAction() {
+
 }

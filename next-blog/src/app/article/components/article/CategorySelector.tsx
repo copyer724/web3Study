@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { categoryApi, Category } from '@/apis'
+import { categoryApi } from '@/apis/clients/category'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,6 +25,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
+import { Tag } from '@/apis/types'
+
 interface CategorySelectorProps {
   selectedIds: number[]
   onChange: (ids: number[]) => void
@@ -36,7 +38,7 @@ export function CategorySelector({
   onChange,
   className
 }: CategorySelectorProps) {
-  const [categories, setCategories] = useState<Category[]>([])
+  const [categories, setCategories] = useState<Tag[]>([])
   const [loading, setLoading] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')

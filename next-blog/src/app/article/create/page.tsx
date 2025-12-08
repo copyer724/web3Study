@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { articleSchema, ArticleFormType } from '@/lib/zodSchema'
-import { articleApi } from '@/apis'
+import { articleSchema, ArticleFormType } from '@/apis/zodSchema'
+// import { articleApi } from '@/apis'
 import { TiptapEditor } from '@/app/article/components/article/TiptapEditor'
 import { CategorySelector } from '@/app/article/components/article/CategorySelector'
 import { Button } from '@/components/ui/button'
@@ -39,16 +39,16 @@ export default function CreateArticlePage() {
 
     try {
       setLoading(true)
-      const res = await articleApi.create({
-        ...data,
-        categoryIds: data.categoryIds || [],
-        content,
-      })
+      // const res = await articleApi.create({
+      //   ...data,
+      //   categoryIds: data.categoryIds || [],
+      //   content,
+      // })
 
-      if (res.code === 0) {
-        toast.success('文章创建成功')
-        router.replace(`/article/${res.data?.id}`)
-      }
+      // if (res.code === 0) {
+      //   toast.success('文章创建成功')
+      //   router.replace(`/article/${res.data?.id}`)
+      // }
     } catch (error: any) {
       console.error('创建文章失败:', error)
       toast.error(error?.message || '创建文章失败')

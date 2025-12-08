@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server'
 import { cookies } from "next/headers";
 import type { NextRequest } from 'next/server'
 import { verify } from '@/lib/auth/jwt'
-import { USER_ID_HEADER } from '@/lib/auth/server'
-import { AUTH_KEY } from '@/config'
+import { AUTH_KEY, USER_ID_HEADER } from '@/config'
 
 /* 白名单 */
 const PUBLIC = ['/api/article/list', '/api/article/detail', '/api/category']

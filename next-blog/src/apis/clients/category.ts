@@ -4,6 +4,10 @@ import { ApiResponse, Tag } from '../types'
 
 export const categoryApi = {
   /** 添加标签 */
+  list: (): Promise<ApiResponse<Tag[]>> => {
+    return apiCall(http.get('/api/category'))
+  },
+  /** 添加标签 */
   add: (name: string): Promise<ApiResponse<Tag>> => {
     return apiCall(http.post('/api/category', {
       body: { name }
