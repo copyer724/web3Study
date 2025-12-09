@@ -1,8 +1,6 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { verify } from "@/lib/auth/jwt";
 import { AUTH_KEY } from "@/config";
-import { toast } from "sonner";
 
 /**
  * error response

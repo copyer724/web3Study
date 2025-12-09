@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { RichTextRenderer } from '@/app/article/components/article/RichTextRenderer'
 import { ArticleMeta } from '@/app/article/components/article/ArticleMeta'
-import { getArticleDetail, getCurrentUserId } from '@/apis/action'
+import { getArticleDetailAction, getCurrentUserIdAction } from '@/apis/actions/article'
 import { ArrowLeft } from 'lucide-react'
+import { Article } from '@/apis/types'
 
 interface ArticleDetailPageProps {
   params: Promise<{ id: string }>
@@ -15,14 +16,16 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
   const { id } = await params
 
   // 并行获取文章详情和当前用户ID
-  const [article, currentUserId] = await Promise.all([
-    getArticleDetail(parseInt(id)),
-    getCurrentUserId(),
+  const [articleRes, currentUserId] = await Promise.all([
+    getArticleDetailAction(parseInt(id)),
+    getCurrentUserIdAction(),
   ])
 
-  if (!article) {
-    notFound()
+  if (!articleRes.success) {
+    return notFound()
   }
+
+  const article = articleRes.data as Article
 
   return (
     <div className="min-h-screen bg-background">
@@ -57,7 +60,7 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
             currentUserId={currentUserId}
           />
 
-          {/* 分类标签（服务端渲染） */}
+          {/* 分类标签 */}
           {article.categories && article.categories.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-4">
               {article.categories.map((category) => (

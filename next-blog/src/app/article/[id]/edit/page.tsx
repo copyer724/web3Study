@@ -1,11 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useActionState, useTransition, useCallback } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { articleSchema, ArticleFormType } from '@/lib/zodSchema'
-import { articleApi } from '@/apis'
 import { TiptapEditor } from '@/app/article/components/article/TiptapEditor'
 import { CategorySelector } from '@/app/article/components/article/CategorySelector'
 import { Button } from '@/components/ui/button'
@@ -14,12 +13,32 @@ import { Label } from '@/components/ui/label'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { toast } from 'sonner'
 import { ArrowLeft, Save, Loader2 } from 'lucide-react'
+import { getArticleDetailAction, updateArticleAction, type UpdateArticleActionResult } from '@/apis/actions/article'
+import { Article } from '@/apis/types'
+import { useHandleFormAction } from '@/hooks/useHandleFormAction'
+
+const initState: UpdateArticleActionResult = {
+  message: "",
+  success: false,
+};
 
 export default function EditArticlePage() {
   const router = useRouter()
   const params = useParams()
   const articleId = parseInt(params.id as string)
-  const [loading, setLoading] = useState(false)
+  
+  // 创建包装函数，将 articleId 绑定到 action 中
+  // 使用 useCallback 确保函数引用稳定，避免 useActionState 重新初始化
+  const wrappedUpdateAction = useCallback(async (
+    prevState: UpdateArticleActionResult,
+    body: ArticleFormType
+  ) => {
+    return updateArticleAction(prevState, articleId, body)
+  }, [articleId])
+  
+  const [state, formAction] = useActionState(wrappedUpdateAction, initState)
+  const [isPending, startTransition] = useTransition();
+
   const [loadingData, setLoadingData] = useState(true)
   const [content, setContent] = useState('')
 
@@ -33,22 +52,19 @@ export default function EditArticlePage() {
     },
   })
 
-  useEffect(() => {
-    loadArticle()
-  }, [articleId])
 
-  const loadArticle = async () => {
+  const loadArticle = useCallback(async () => {
     if (isNaN(articleId)) {
       toast.error('无效的文章ID')
-      router.push('/article')
+      router.replace('/article/list')
       return
     }
 
     try {
       setLoadingData(true)
-      const res = await articleApi.getDetail(articleId)
-      if (res.code === 0 && res.data) {
-        const article = res.data
+      const res = await getArticleDetailAction(articleId)
+      if (res.success && res.data) {
+        const article = res.data as Article
         form.reset({
           title: article.title,
           excerpt: article.excerpt,
@@ -58,41 +74,40 @@ export default function EditArticlePage() {
         setContent(article.content)
       } else {
         toast.error('文章不存在')
-        router.push('/article')
+        router.replace('/article/list')
       }
     } catch (error: any) {
       console.error('加载文章失败:', error)
       toast.error('加载文章失败')
-      router.push('/article')
+      router.replace('/article/list')
     } finally {
       setLoadingData(false)
     }
-  }
+  }, [articleId, router, form])
+
+  useEffect(() => {
+    loadArticle()
+  }, [loadArticle])
+
 
   const onSubmit = async (data: ArticleFormType) => {
     if (!content) {
       toast.error('请填写文章内容')
       return
     }
-
-    try {
-      setLoading(true)
-      const res = await articleApi.update(articleId, {
-        ...data,
-        content,
-      })
-
-      if (res.code === 0) {
-        toast.success('文章更新成功')
-        router.push(`/article/${articleId}`)
-      }
-    } catch (error: any) {
-      console.error('更新文章失败:', error)
-      toast.error(error?.message || '更新文章失败')
-    } finally {
-      setLoading(false)
-    }
+    startTransition(() => {
+      formAction(data);
+    });
   }
+
+  useHandleFormAction(state, (res) => {
+    toast.success('文章更新成功')
+    setTimeout(() => {
+      router.replace(`/article/${res.data?.id}`);
+    }, 500);
+  }, (res) => {
+    toast.error(res.message || '文章更新失败')
+  })
 
   if (loadingData) {
     return (
@@ -105,7 +120,7 @@ export default function EditArticlePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* 固定头部 */}
-      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b">
+      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 border-b">
         <div className="container mx-auto px-4 py-4 max-w-5xl">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -130,11 +145,12 @@ export default function EditArticlePage() {
                 取消
               </Button>
               <Button
+                type="button"
                 onClick={form.handleSubmit(onSubmit)}
-                disabled={loading}
+                disabled={isPending}
               >
                 <Save className="h-4 w-4 mr-2" />
-                {loading ? '保存中...' : '保存修改'}
+                {isPending ? '保存中...' : '保存修改'}
               </Button>
             </div>
           </div>
@@ -201,7 +217,7 @@ export default function EditArticlePage() {
                   </FormLabel>
                   <FormControl>
                     <CategorySelector
-                      selectedIds={field.value}
+                      selectedIds={field.value || []}
                       onChange={field.onChange}
                     />
                   </FormControl>

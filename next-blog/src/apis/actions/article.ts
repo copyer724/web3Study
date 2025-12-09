@@ -76,7 +76,7 @@ export async function getArticles(): Promise<ResponseCommonAction<Article[]>> {
 /**
  * 获取文章详情
  */
-export async function getArticleDetail(articleId: number) {
+export async function getArticleDetailAction(articleId: number): Promise<ResponseCommonAction<Article>> {
   try {
     // 查询文章
     const { data: article, error: articleError } = await db
@@ -86,7 +86,7 @@ export async function getArticleDetail(articleId: number) {
       .single();
 
     if (articleError || !article) {
-      return null;
+      return errorResponse("文章不存在", { code: 404 });
     }
 
     // 查询文章的分类
@@ -135,17 +135,17 @@ export async function getArticleDetail(articleId: number) {
       .update({ view_count: (article.view_count || 0) + 1 })
       .eq("id", articleId);
 
-    return transformedData;
+    return successResponse({ data: transformedData });
   } catch (error) {
     console.error("获取文章详情失败:", error);
-    return null;
+    return errorResponse("获取文章详情失败");
   }
 }
 
 /**
  * 获取当前用户ID（服务端）
  */
-export async function getCurrentUserId(): Promise<number | null> {
+export async function getCurrentUserIdAction(): Promise<number | null> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(AUTH_KEY)?.value;
@@ -268,6 +268,191 @@ export async function createArticleAction(
     console.error("新增失败", err);
     return errorResponse(
       err?.message || "新增失败",
+      { code: 500 }
+    );
+  }
+}
+
+
+/** 
+ * 更新文章
+ * @param articleId 文章ID
+ * @param body 文章数据
+ * @returns 更新文章结果
+ */
+export type UpdateArticleActionResult = ResponseCommonAction;
+export async function updateArticleAction(prevState: UpdateArticleActionResult, articleId: number, body: ArticleFormType): Promise<ResponseCommonAction<Article>> {
+  try {
+    // 验证参数
+    const validateResult = articleSchema.safeParse(body);
+    if (!validateResult.success) {
+      const firstError = validateResult.error.issues?.[0];
+      return errorResponse(
+        firstError?.message || "参数验证失败", { code: 400 }
+      );
+    }
+
+    const validatedData = validateResult.data;
+
+    // 授权
+    const authResult = await requireAuth();
+    if (isErrorResponse(authResult)) {
+      return authResult;
+    }
+    const userId = authResult;
+
+    // 检查文章是否存在且属于当前用户
+    const { data: articleAuthor } = await db
+      .from("article")
+      .select("author_id")
+      .eq("id", articleId)
+      .single();
+
+    if (!articleAuthor) {
+      return errorResponse("文章不存在", { code: 404 });
+    }
+
+    if (articleAuthor.author_id !== userId) {
+      return errorResponse("无权修改此文章", { code: 403 });
+    }
+
+    // 更新文章基本信息
+    const articleRes = await db
+      .from("article")
+      .update({
+        title: validatedData.title.trim(),
+        excerpt: validatedData.excerpt.trim(),
+        content: validatedData.content,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", articleId)
+      .select("id")
+      .single();
+
+    if (articleRes.error || !articleRes.data?.id) {
+      console.error("更新文章失败:", articleRes.error);
+      return errorResponse(
+        articleRes.error?.message || "更新文章失败",
+        { code: 500 }
+      );
+    }
+
+    // 处理分类关联（如果提供了 categoryIds）
+    if (validatedData.categoryIds !== undefined) {
+      // 查询文章当前的分类列表
+      const { data: oldArticleCategories } = await db
+        .from("article_category")
+        .select("category_id")
+        .eq("article_id", articleId);
+
+      const oldCategoryIds = new Set(
+        (oldArticleCategories || []).map((ac: any) => ac.category_id)
+      );
+      const newCategoryIds = new Set(validatedData.categoryIds || []);
+
+      // 计算差异：需要新增和需要删除的分类
+      const categoriesToAdd = Array.from(newCategoryIds).filter(
+        (id) => !oldCategoryIds.has(id)
+      );
+      const categoriesToRemove = Array.from(oldCategoryIds).filter(
+        (id) => !newCategoryIds.has(id)
+      );
+
+      // 删除需要移除的分类关联
+      if (categoriesToRemove.length > 0) {
+        const deleteRes = await db
+          .from("article_category")
+          .delete()
+          .eq("article_id", articleId)
+          .in("category_id", categoriesToRemove);
+
+        if (deleteRes.error) {
+          console.error("删除分类关联失败:", deleteRes.error);
+          // 不返回错误，继续执行，因为文章已更新成功
+        }
+      }
+
+      // 插入需要新增的分类关联
+      if (categoriesToAdd.length > 0) {
+        const rows = categoriesToAdd.map((categoryId) => ({
+          category_id: categoryId,
+          article_id: articleId,
+        }));
+
+        const insertRes = await db
+          .from("article_category")
+          .insert(rows);
+
+        if (insertRes.error) {
+          console.error("新增分类关联失败:", insertRes.error);
+          // 不返回错误，继续执行，因为文章已更新成功
+        }
+      }
+
+      // 异步更新分类文章数（不阻塞主流程）
+      Promise.all([
+        // 新增的分类：+1
+        ...categoriesToAdd.map(async (categoryId: number) => {
+          try {
+            const { data: category } = await db
+              .from("category")
+              .select("article_count")
+              .eq("id", categoryId)
+              .single();
+
+            if (category) {
+              await db
+                .from("category")
+                .update({
+                  article_count: (category.article_count || 0) + 1,
+                })
+                .eq("id", categoryId);
+            }
+          } catch (error) {
+            console.warn(`更新分类 ${categoryId} 文章数失败:`, error);
+          }
+        }),
+        // 移除的分类：-1
+        ...categoriesToRemove.map(async (categoryId: number) => {
+          try {
+            const { data: category } = await db
+              .from("category")
+              .select("article_count")
+              .eq("id", categoryId)
+              .single();
+
+            if (category && category.article_count > 0) {
+              await db
+                .from("category")
+                .update({
+                  article_count: Math.max(0, (category.article_count || 0) - 1),
+                })
+                .eq("id", categoryId);
+            }
+          } catch (error) {
+            console.warn(`更新分类 ${categoryId} 文章数失败:`, error);
+          }
+        }),
+      ]).catch(() => {
+        // 忽略错误
+      });
+    }
+
+    // 返回更新后的文章数据
+    const articleDetailResult = await getArticleDetailAction(articleId);
+    if (!articleDetailResult.success) {
+      // 如果获取详情失败，至少返回成功消息
+      return successResponse({ message: "更新成功" });
+    }
+
+    return successResponse({
+      message: "更新成功",
+      data: articleDetailResult.data,
+    });
+  } catch (err: any) {
+    console.error("更新失败", err);
+    return errorResponse(
+      err?.message || "更新失败",
       { code: 500 }
     );
   }

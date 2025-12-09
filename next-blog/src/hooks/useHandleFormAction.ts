@@ -17,15 +17,18 @@ export const useHandleFormAction = (
 ) => {
   const router = useRouter();
   useEffect(() => {
-    if (!state.success && state.message) {
+    // 只在有实际消息时才处理
+    if (!state.message) {
+      return;
+    }
+
+    if (state.success) {
+      onSuccess(state);
+    } else {
       toast.error(state.message);
       if (state.code === 401) {
         router.replace("/login");
       }
-    }
-    if (state.success) {
-      onSuccess(state);
-    } else {
       onFail?.(state);
     }
   }, [state, onSuccess, onFail, router]);
