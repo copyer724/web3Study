@@ -11,7 +11,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { removeToken } from '@/lib/auth/token'
 import Link from 'next/link'
 import { LogOut, User } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -34,7 +33,6 @@ export default function UserLogin() {
   const avatarText = displayName.charAt(0).toUpperCase()
 
   const handleLogout = () => {
-    removeToken()
     clearUserInfo()
     router.push('/login')
   }

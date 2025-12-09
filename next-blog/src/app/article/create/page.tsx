@@ -1,61 +1,72 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { articleSchema, ArticleFormType } from '@/apis/zodSchema'
-// import { articleApi } from '@/apis'
-import { TiptapEditor } from '@/app/article/components/article/TiptapEditor'
-import { CategorySelector } from '@/app/article/components/article/CategorySelector'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from "@/components/ui/textarea"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
-import { toast } from 'sonner'
-import { ArrowLeft, Save } from 'lucide-react'
+import { useState, useActionState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { articleSchema, ArticleFormType } from "@/apis/zodSchema";
+import { TiptapEditor } from "@/app/article/components/article/TiptapEditor";
+import { CategorySelector } from "@/app/article/components/article/CategorySelector";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { toast } from "sonner";
+import { ArrowLeft, Save } from "lucide-react";
+
+import {
+  createArticleAction,
+  CreateArticleActionResult,
+} from "@/apis/actions/article";
+
+import { useHandleFormAction } from "@/hooks/useHandleFormAction";
+
+const initState: CreateArticleActionResult = {
+  message: "",
+  success: false,
+};
 
 export default function CreateArticlePage() {
-  const router = useRouter()
-  const [loading, setLoading] = useState(false)
-  const [content, setContent] = useState('')
+  const router = useRouter();
+  const [content, setContent] = useState("");
+
+  const [state, formAction] = useActionState(createArticleAction, initState);
+  const [isPending, startTransition] = useTransition();
 
   const form = useForm<ArticleFormType>({
     resolver: zodResolver(articleSchema),
     defaultValues: {
-      title: '',
-      excerpt: '',
-      content: '',
+      title: "",
+      excerpt: "",
+      content: "",
       categoryIds: [],
     },
-  })
+  });
+
+  useHandleFormAction(state, (res) => {
+    toast.success("文章创建成功");
+    setTimeout(() => {
+      router.push(`/article/${res.data?.id}`);
+    }, 1000);
+  });
 
   const onSubmit = async (data: ArticleFormType) => {
     if (!content) {
-      toast.error('请填写文章内容')
-      return
+      toast.error("请填写文章内容");
+      return;
     }
-
-    try {
-      setLoading(true)
-      // const res = await articleApi.create({
-      //   ...data,
-      //   categoryIds: data.categoryIds || [],
-      //   content,
-      // })
-
-      // if (res.code === 0) {
-      //   toast.success('文章创建成功')
-      //   router.replace(`/article/${res.data?.id}`)
-      // }
-    } catch (error: any) {
-      console.error('创建文章失败:', error)
-      toast.error(error?.message || '创建文章失败')
-    } finally {
-      setLoading(false)
-    }
-  }
+    startTransition(() => {
+      formAction(data);
+    });
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -86,10 +97,10 @@ export default function CreateArticlePage() {
               </Button>
               <Button
                 onClick={form.handleSubmit(onSubmit)}
-                disabled={loading}
+                disabled={isPending}
               >
                 <Save className="h-4 w-4 mr-2" />
-                {loading ? '发布中...' : '发布文章'}
+                {isPending ? "发布中..." : "发布文章"}
               </Button>
             </div>
           </div>
@@ -97,7 +108,6 @@ export default function CreateArticlePage() {
       </div>
 
       <div className="container mx-auto px-4 py-6 max-w-5xl">
-
         {/* 表单 */}
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -111,10 +121,7 @@ export default function CreateArticlePage() {
                     文章标题 <span className="text-destructive">*</span>
                   </FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="请输入文章标题"
-                      {...field}
-                    />
+                    <Input placeholder="请输入文章标题" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -136,8 +143,7 @@ export default function CreateArticlePage() {
                       rows={4}
                       maxLength={500}
                       {...field}
-                    >
-                    </Textarea>
+                    ></Textarea>
                   </FormControl>
                   <FormMessage />
                   <div className="text-xs text-muted-foreground text-right">
@@ -152,9 +158,7 @@ export default function CreateArticlePage() {
               name="categoryIds"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    文章分类
-                  </FormLabel>
+                  <FormLabel>文章分类</FormLabel>
                   <FormControl>
                     <CategorySelector
                       selectedIds={field.value || []}
@@ -174,8 +178,8 @@ export default function CreateArticlePage() {
               <TiptapEditor
                 content={content}
                 onChange={(newContent) => {
-                  setContent(newContent)
-                  form.setValue('content', newContent)
+                  setContent(newContent);
+                  form.setValue("content", newContent);
                 }}
               />
               {form.formState.errors.content && (
@@ -184,11 +188,9 @@ export default function CreateArticlePage() {
                 </p>
               )}
             </div>
-
           </form>
         </Form>
       </div>
     </div>
-  )
+  );
 }
-

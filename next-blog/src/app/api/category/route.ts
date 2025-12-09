@@ -1,5 +1,43 @@
 import { NextResponse, NextRequest } from "next/server";
 import { db } from "@/lib/supabase";
+import {Tag} from '@/apis/types'
+
+
+const transformTag = (tag: Tag) => {
+  const newTag = {
+    ...tag,
+    articleCount: tag.article_count,
+    createdAt: tag.created_at,
+    updatedAt: tag.updated_at
+  }
+  delete newTag.article_count
+  delete newTag?.created_at
+  delete newTag?.updated_at
+  return newTag
+}
+
+
+export async function GET() {
+  try {
+    const res = await db.from('category').select('id, name, order, created_at, updated_at, article_count')
+    if(res.error) {
+      throw new Error(res.error?.message)
+    }
+    const list = res.data?.map(v => transformTag(v)) || []
+
+    return NextResponse.json({
+      code: 0,
+      data: list
+    })
+
+  } catch (err: any) {
+    console.error('添加标签失败:', err)
+    return NextResponse.json(
+      { code: 500, msg: '服务器内部错误' },
+      { status: 500 }
+    )
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -82,8 +120,7 @@ export async function PUT(req: NextRequest) {
     const { data: category, error } = await db
       .from('category')
       .update({
-        name: name.trim(),
-        updated_at: new Date().toISOString()
+        name: name.trim()
       })
       .eq('id', id)
       .select('id, name, order, created_at, updated_at, article_count')
